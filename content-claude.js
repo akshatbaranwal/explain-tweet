@@ -1,5 +1,5 @@
 (function () {
-  const PROMPT = "Explain this tweet briefly.";
+  const DEFAULT_PROMPT = "Explain this tweet briefly.";
 
   async function run() {
     console.log("[Explain Tweet] content-claude.js running");
@@ -45,18 +45,21 @@
     await sleep(1500);
 
     // --- 2. Type the prompt ---
+    const { prompt: userPrompt } = await browser.storage.local.get(["prompt"]);
+    const promptText = userPrompt || DEFAULT_PROMPT;
+
     editor.focus();
     // Try execCommand
-    const typed = document.execCommand("insertText", false, PROMPT);
+    const typed = document.execCommand("insertText", false, promptText);
     console.log("[Explain Tweet] execCommand insertText:", typed);
 
     if (!typed) {
       // Fallback: set textContent directly
       const p = editor.querySelector("p");
       if (p) {
-        p.textContent = PROMPT;
+        p.textContent = promptText;
       } else {
-        editor.textContent = PROMPT;
+        editor.textContent = promptText;
       }
       editor.dispatchEvent(new Event("input", { bubbles: true }));
     }
